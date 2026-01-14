@@ -12,3 +12,13 @@ output "redis_auth_secret_arn" {
   value       = module.secrets.secret_arn
   description = "ARN of the Redis AUTH token secret"
 }
+
+output "redis_endpoint" {
+  value       = module.elasticache.endpoint
+  description = "Primary endpoint of the Redis cluster"
+}
+
+output "redis_port" {
+  value       = module.elasticache.port
+  description = "Port of the Redis cluster"
+}
