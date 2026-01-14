@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 resource "random_id" "bucket_suffix" {
   byte_length = 4
 }
@@ -21,4 +23,38 @@ resource "aws_s3_bucket_public_access_block" "terraform_state" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_policy" "terraform_state" {
+  bucket = aws_s3_bucket.terraform_state.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "AllowAccountAccess"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
+        Action = [
+          "s3:GetObject",
+          "s3:PutObject",
+          "s3:DeleteObject"
+        ]
+        Resource = "${aws_s3_bucket.terraform_state.arn}/*"
+      },
+      {
+        Sid    = "AllowBucketListing"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
+        Action   = "s3:ListBucket"
+        Resource = aws_s3_bucket.terraform_state.arn
+      }
+    ]
+  })
+
+  depends_on = [aws_s3_bucket_public_access_block.terraform_state]
 }
