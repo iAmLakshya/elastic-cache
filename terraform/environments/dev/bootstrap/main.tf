@@ -56,3 +56,8 @@ output "bucket_region" {
   value       = module.bootstrap.bucket_region
   description = "S3 bucket region for backend configuration"
 }
+
+output "terraform_policy_json" {
+  value       = module.bootstrap.terraform_policy_json
+  description = "IAM policy document JSON for Terraform execution permissions"
+}
