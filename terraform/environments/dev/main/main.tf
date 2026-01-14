@@ -18,3 +18,9 @@ provider "aws" {
     }
   }
 }
+
+module "security_group" {
+  source = "../../../modules/security-group"
+
+  name = "${var.project_name}-${var.environment}-redis-sg"
+}
