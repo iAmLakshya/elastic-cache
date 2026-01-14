@@ -181,8 +181,8 @@ export SECRET_ARN=$(jq -r '.redis_auth_secret_arn.value' outputs.json)
 
 ```bash
 cd e2e
-pip install -r requirements.txt
-python3 e2e_test.py
+poetry install
+poetry run python e2e_test.py
 ```
 
 ### Expected Output
