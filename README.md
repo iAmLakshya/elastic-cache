@@ -157,6 +157,57 @@ client = redis.Redis(
 )
 ```
 
+## E2E Testing
+
+Validate the deployed infrastructure with the included test script.
+
+### Get Terraform Outputs
+
+```bash
+cd terraform/environments/dev/main
+terraform output -json > outputs.json
+```
+
+### Set Environment Variables
+
+```bash
+export AWS_REGION="eu-west-2"
+export REDIS_ENDPOINT=$(jq -r '.redis_endpoint.value' outputs.json)
+export REDIS_PORT=$(jq -r '.redis_port.value' outputs.json)
+export SECRET_ARN=$(jq -r '.redis_auth_secret_arn.value' outputs.json)
+```
+
+### Run the Test
+
+```bash
+cd e2e
+pip install -r requirements.txt
+python3 e2e_test.py
+```
+
+### Expected Output
+
+```
+Region: eu-west-2
+Endpoint: master.dev-redis.xxx.euw2.cache.amazonaws.com:6379
+Secret ARN: arn:aws:secretsmanager:eu-west-2:xxx:secret:dev-redis-auth-xxx
+
+Fetching AUTH token from Secrets Manager...
+PASS: Retrieved AUTH token
+
+Testing Redis operations...
+[1/3] Testing PING...
+PASS: PING returned True
+[2/3] Testing SET...
+PASS: SET e2e_test_key
+[3/3] Testing GET...
+PASS: GET returned expected value
+
+========================================
+E2E TEST PASSED
+========================================
+```
+
 ## AWS Account Setup
 
 See [docs/AWS_SETUP.md](docs/AWS_SETUP.md) for detailed instructions on:
