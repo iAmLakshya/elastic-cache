@@ -1,0 +1,2 @@
+boto3>=1.28.0
+redis[hiredis]>=5.0.0
