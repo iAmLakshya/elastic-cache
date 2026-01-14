@@ -58,3 +58,60 @@ resource "aws_s3_bucket_policy" "terraform_state" {
 
   depends_on = [aws_s3_bucket_public_access_block.terraform_state]
 }
+
+data "aws_region" "current" {}
+
+data "aws_iam_policy_document" "terraform_permissions" {
+  statement {
+    sid = "S3StateAccess"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+      "s3:ListBucket"
+    ]
+    resources = [
+      aws_s3_bucket.terraform_state.arn,
+      "${aws_s3_bucket.terraform_state.arn}/*"
+    ]
+  }
+
+  statement {
+    sid = "ElastiCacheManagement"
+    actions = [
+      "elasticache:*"
+    ]
+    resources = [
+      "arn:aws:elasticache:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:*"
+    ]
+  }
+
+  statement {
+    sid = "SecretsManagerAccess"
+    actions = [
+      "secretsmanager:CreateSecret",
+      "secretsmanager:GetSecretValue",
+      "secretsmanager:PutSecretValue",
+      "secretsmanager:DeleteSecret",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:TagResource"
+    ]
+    resources = [
+      "arn:aws:secretsmanager:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:secret:*"
+    ]
+  }
+
+  statement {
+    sid = "SecurityGroupManagement"
+    actions = [
+      "ec2:CreateSecurityGroup",
+      "ec2:DeleteSecurityGroup",
+      "ec2:AuthorizeSecurityGroupIngress",
+      "ec2:RevokeSecurityGroupIngress",
+      "ec2:DescribeSecurityGroups",
+      "ec2:CreateTags",
+      "ec2:DescribeVpcs"
+    ]
+    resources = ["*"]
+  }
+}
