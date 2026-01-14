@@ -7,3 +7,8 @@ output "vpc_id" {
   value       = module.security_group.vpc_id
   description = "ID of the default VPC"
 }
+
+output "redis_auth_secret_arn" {
+  value       = module.secrets.secret_arn
+  description = "ARN of the Redis AUTH token secret"
+}

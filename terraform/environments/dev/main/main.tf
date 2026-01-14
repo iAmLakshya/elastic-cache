@@ -24,3 +24,9 @@ module "security_group" {
 
   name = "${var.project_name}-${var.environment}-redis-sg"
 }
+
+module "secrets" {
+  source = "../../../modules/secrets"
+
+  secret_name = "${var.project_name}-${var.environment}-redis-auth"
+}
