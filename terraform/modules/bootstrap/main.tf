@@ -94,7 +94,9 @@ data "aws_iam_policy_document" "terraform_permissions" {
       "secretsmanager:PutSecretValue",
       "secretsmanager:DeleteSecret",
       "secretsmanager:DescribeSecret",
-      "secretsmanager:TagResource"
+      "secretsmanager:TagResource",
+      "secretsmanager:UntagResource",
+      "secretsmanager:GetResourcePolicy"
     ]
     resources = [
       "arn:aws:secretsmanager:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:secret:*"
@@ -102,16 +104,39 @@ data "aws_iam_policy_document" "terraform_permissions" {
   }
 
   statement {
-    sid = "SecurityGroupManagement"
+    sid = "EC2SecurityGroupAndVPC"
     actions = [
       "ec2:CreateSecurityGroup",
       "ec2:DeleteSecurityGroup",
+      "ec2:DescribeSecurityGroups",
+      "ec2:DescribeSecurityGroupRules",
       "ec2:AuthorizeSecurityGroupIngress",
       "ec2:RevokeSecurityGroupIngress",
-      "ec2:DescribeSecurityGroups",
+      "ec2:AuthorizeSecurityGroupEgress",
+      "ec2:RevokeSecurityGroupEgress",
+      "ec2:ModifySecurityGroupRules",
       "ec2:CreateTags",
-      "ec2:DescribeVpcs"
+      "ec2:DeleteTags",
+      "ec2:DescribeTags",
+      "ec2:DescribeVpcs",
+      "ec2:DescribeVpcAttribute",
+      "ec2:DescribeSubnets",
+      "ec2:DescribeNetworkInterfaces",
+      "ec2:DescribeAvailabilityZones"
     ]
     resources = ["*"]
+  }
+
+  statement {
+    sid = "IAMServiceLinkedRole"
+    actions = [
+      "iam:CreateServiceLinkedRole"
+    ]
+    resources = ["arn:aws:iam::*:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache"]
+    condition {
+      test     = "StringLike"
+      variable = "iam:AWSServiceName"
+      values   = ["elasticache.amazonaws.com"]
+    }
   }
 }
